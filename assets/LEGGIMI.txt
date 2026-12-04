@@ -1,0 +1,3 @@
+Metti qui un'immagine per ogni giorno, chiamata con il numero del giorno:
+8.jpg, 9.jpg, 10.jpg ... 25.jpg (va bene anche .png)
+Se un'immagine manca, il calendario mostra il gattino disegnato.
