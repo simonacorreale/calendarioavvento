@@ -21,48 +21,29 @@ function cat(body, hat, face) {
     ${eyes}${hats}</svg>`;
 }
 
-// giorno: [titolo, testo, colore, accessorio, espressione]
-const DAYS = {
-  8: ['si parte!!!', "l'albero è su. il gatto è sull'albero. l'albero non è più su.", '#fff', 'tree', 'shock'],
-  9: ['low cortisol christmas', 'cioccolata calda, coperta, zero responsabilità ☕', '#ffd6a5', 'scarf', 'sleepy'],
- 10: ['bleh!!!', 'i parenti chiedono "e il fidanzato?" 🗣️ bleh.', '#bde0fe', 'santa', 'bleh'],
- 11: ['renna in prova', 'non so tirare la slitta ma sono molto carino 🦌', '#e0c3a0', 'antlers', 'happy'],
- 12: ['pacchetto umano', 'mi sono incartato da solo. sono io il regalo!!! 🎁', '#ffc8dd', 'bow', 'happy'],
- 13: ['santa lucia ✨', 'porta i doni ai bambini buoni. io ero buono. circa.', '#fdffb6', 'none', 'happy'],
- 14: ['undiagnosed elf', 'lavoro alla fabbrica dei giocattoli ma ho mangiato i giocattoli', '#caffbf', 'santa', 'bleh'],
- 15: ['sciarpa obbligatoria', 'la nonna ha detto che fa freddo. sono le 3 sciarpe.', '#cdb4db', 'scarf', 'shock'],
- 16: ['pandoro o panettone?', 'entrambi. la risposta è sempre entrambi!!! 🍞', '#ffe5b4', 'none', 'happy'],
- 17: ['palline!!!', "ho fatto cadere 4 palline dall'albero. per scienza 🔬", '#a0c4ff', 'tree', 'bleh'],
- 18: ['chaos mode', 'i regali sono comprati? no. sono nel panico? sì 🏃', '#ffadad', 'santa', 'shock'],
- 19: ['pisolino natalizio', 'mi sveglio a gennaio. svegliatemi per il cenone 😴', '#e9edc9', 'scarf', 'sleepy'],
- 20: ['luci di natale', 'ho morso il filo. ora sono un gatto luminoso ⚡', '#fff', 'antlers', 'shock'],
- 21: ['solstizio!!!', 'la notte più lunga = il pisolino più lungo 🌙', '#9bb1ff', 'none', 'sleepy'],
- 22: ['biscotti per babbo', 'li ho assaggiati per controllare. tutti. 🍪', '#f4d6b0', 'bow', 'happy'],
- 23: ['quasi!!!', 'mancano 2 giorni e non ho ancora finito di yappare 🗣️', '#ffc8dd', 'santa', 'bleh'],
- 24: ['vigilia ⋆˚✿', 'calzino appeso. ci dormo dentro. così babbo mi trova.', '#bde0fe', 'scarf', 'sleepy'],
- 25: ['BUON NATALE!!!', 'YIPPIE!!! ti voglio bene, sei il regalo migliore 🎄💖', '#fff', 'santa', 'happy'],
-};
+// contenuti codificati da build.js in segreti.js: si decodificano solo quando il giorno è arrivato
+const KEY = 'gattini-natalizi-yippie'; // uguale a KEY in build.js
+function reveal(d) {
+  const bytes = Uint8Array.from(atob(SEGRETI[d]), (c, i) => c.charCodeAt(0) ^ KEY.charCodeAt((i + d) % KEY.length));
+  return JSON.parse(new TextDecoder().decode(bytes)); // { day: [titolo, testo, colore, accessorio, espressione], img }
+}
 
 const now = new Date();
 const today = now.getMonth() === 11 ? now.getDate() : 0;
 const opened = new Set(JSON.parse(localStorage.getItem('avvento-aperti') || '[]'));
 const grid = document.getElementById('grid'), dlg = document.getElementById('dlg'), toast = document.getElementById('toast');
 
-function catFor(d) { const [, , color, hat, face] = DAYS[d]; return cat(color, hat, face); }
-
-// immagine del giorno: assets/<giorno>.jpg, poi .png; se mancano entrambe, il gattino disegnato
-function art(d) {
-  return `<img src="assets/${d}.jpg" alt="giorno ${d}" onerror="imgFallback(this, ${d})">`;
-}
-function imgFallback(img, d) {
-  if (img.src.endsWith('.jpg')) img.src = `assets/${d}.png`;
-  else img.outerHTML = catFor(d);
+// immagine del giorno; se non c'è, il gattino disegnato
+function art(d, { day: [, , color, hat, face], img }) {
+  return img ? `<img src="${img}" alt="giorno ${d}">` : cat(color, hat, face);
 }
 
 function render(btn, d) {
-  const [title] = DAYS[d];
-  if (opened.has(d)) { btn.classList.add('open'); btn.innerHTML = art(d) + `<small>${d} · ${title}</small>`; }
-  else btn.innerHTML = d === 25 ? '25 🎁' : d;
+  // controlla anche la data: aprire una finestrella non basta a sbloccarla prima del suo giorno
+  if (opened.has(d) && d <= today) {
+    const info = reveal(d);
+    btn.classList.add('open'); btn.innerHTML = art(d, info) + `<small>${d} · ${info.day[0]}</small>`;
+  } else btn.innerHTML = d === 25 ? '25 🎁' : d;
 }
 
 for (let d = 8; d <= 25; d++) {
@@ -77,9 +58,9 @@ for (let d = 8; d <= 25; d++) {
       toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 1800);
       return;
     }
-    const [title, text] = DAYS[d];
+    const info = reveal(d), [title, text] = info.day;
     document.getElementById('dTitle').textContent = `${d} dicembre · ${title}`;
-    document.getElementById('dArt').innerHTML = art(d);
+    document.getElementById('dArt').innerHTML = art(d, info);
     document.getElementById('dText').textContent = text;
     dlg.showModal();
     opened.add(d); localStorage.setItem('avvento-aperti', JSON.stringify([...opened]));
