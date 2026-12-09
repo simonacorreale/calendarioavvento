@@ -52,7 +52,7 @@ for (let d = 8; d <= 25; d++) {
   btn.className = 'door' + (d === 25 ? ' big' : '');
   btn.setAttribute('aria-label', `giorno ${d}`);
   render(btn, d);
-  btn.disabled = d > today; // i giorni futuri non sono cliccabili
+  btn.disabled = d !== today; // si apre solo la finestra del giorno corrente
   btn.onclick = () => {
     const info = reveal(d), [title, text] = info.day;
     document.getElementById('dTitle').textContent = `${d} dicembre · ${title}`;

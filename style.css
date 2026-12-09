@@ -43,4 +43,5 @@
   @keyframes fall { to { transform:translateY(110vh); } }
   @media (prefers-reduced-motion:reduce){ .snow{display:none} .door.locked{animation:none} }
 
-.door:disabled { cursor:not-allowed; opacity:.6; }
+.door:disabled { cursor:not-allowed; }
+.door:disabled:not(.open) { opacity:.6; }
