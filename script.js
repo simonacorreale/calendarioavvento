@@ -30,7 +30,6 @@ function reveal(d) {
 
 const now = new Date();
 const today = now.getMonth() === 11 ? now.getDate() : 0;
-const TEST = 25; // PROVA: giorno sbloccato in anticipo, rimetti 0 prima del commit
 const opened = new Set(JSON.parse(localStorage.getItem('avvento-aperti') || '[]'));
 const grid = document.getElementById('grid'), dlg = document.getElementById('dlg'), toast = document.getElementById('toast');
 
@@ -42,7 +41,7 @@ function art(d, { day: [, , color, hat, face], img, thumb }, small) {
 
 function render(btn, d) {
   // controlla anche la data: aprire una finestrella non basta a sbloccarla prima del suo giorno
-  if (opened.has(d) && (d <= today || d === TEST)) {
+  if (opened.has(d) && d <= today) {
     const info = reveal(d);
     btn.classList.add('open'); btn.innerHTML = art(d, info, true) + `<small>${d} · ${info.day[0]}</small>`;
   } else btn.innerHTML = d === 25 ? '25 🎁' : d;
@@ -54,7 +53,7 @@ for (let d = 8; d <= 25; d++) {
   btn.setAttribute('aria-label', `giorno ${d}`);
   render(btn, d);
   btn.onclick = () => {
-    if (d > today && d !== TEST) {
+    if (d > today) {
       btn.classList.remove('locked'); void btn.offsetWidth; btn.classList.add('locked');
       toast.textContent = `NON ANCORA!!! torna il ${d} dicembre 😾`;
       toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 1800);
