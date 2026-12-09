@@ -52,17 +52,12 @@ for (let d = 8; d <= 25; d++) {
   btn.className = 'door' + (d === 25 ? ' big' : '');
   btn.setAttribute('aria-label', `giorno ${d}`);
   render(btn, d);
+  btn.disabled = d > today; // i giorni futuri non sono cliccabili
   btn.onclick = () => {
-    if (d > today) {
-      btn.classList.remove('locked'); void btn.offsetWidth; btn.classList.add('locked');
-      toast.textContent = `NON ANCORA!!! torna il ${d} dicembre 😾`;
-      toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 1800);
-      return;
-    }
     const info = reveal(d), [title, text] = info.day;
     document.getElementById('dTitle').textContent = `${d} dicembre · ${title}`;
     document.getElementById('dArt').innerHTML = art(d, info);
-    document.getElementById('dText').textContent = text;
+    document.getElementById('dText').innerHTML = text;
     dlg.showModal();
     opened.add(d); localStorage.setItem('avvento-aperti', JSON.stringify([...opened]));
     render(btn, d);

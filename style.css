@@ -42,3 +42,5 @@
   .snow { position:fixed; top:-20px; color:#fff; pointer-events:none; animation:fall linear infinite; }
   @keyframes fall { to { transform:translateY(110vh); } }
   @media (prefers-reduced-motion:reduce){ .snow{display:none} .door.locked{animation:none} }
+
+.door:disabled { cursor:not-allowed; opacity:.6; }
