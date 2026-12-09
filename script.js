@@ -30,19 +30,21 @@ function reveal(d) {
 
 const now = new Date();
 const today = now.getMonth() === 11 ? now.getDate() : 0;
+const TEST = 25; // PROVA: giorno sbloccato in anticipo, rimetti 0 prima del commit
 const opened = new Set(JSON.parse(localStorage.getItem('avvento-aperti') || '[]'));
 const grid = document.getElementById('grid'), dlg = document.getElementById('dlg'), toast = document.getElementById('toast');
 
 // immagine del giorno; se non c'è, il gattino disegnato
-function art(d, { day: [, , color, hat, face], img }) {
+function art(d, { day: [, , color, hat, face], img, thumb }, small) {
+  if (small && thumb) img = thumb;
   return img ? `<img src="${img}" alt="giorno ${d}">` : cat(color, hat, face);
 }
 
 function render(btn, d) {
   // controlla anche la data: aprire una finestrella non basta a sbloccarla prima del suo giorno
-  if (opened.has(d) && d <= today) {
+  if (opened.has(d) && (d <= today || d === TEST)) {
     const info = reveal(d);
-    btn.classList.add('open'); btn.innerHTML = art(d, info) + `<small>${d} · ${info.day[0]}</small>`;
+    btn.classList.add('open'); btn.innerHTML = art(d, info, true) + `<small>${d} · ${info.day[0]}</small>`;
   } else btn.innerHTML = d === 25 ? '25 🎁' : d;
 }
 
@@ -52,7 +54,7 @@ for (let d = 8; d <= 25; d++) {
   btn.setAttribute('aria-label', `giorno ${d}`);
   render(btn, d);
   btn.onclick = () => {
-    if (d > today) {
+    if (d > today && d !== TEST) {
       btn.classList.remove('locked'); void btn.offsetWidth; btn.classList.add('locked');
       toast.textContent = `NON ANCORA!!! torna il ${d} dicembre 😾`;
       toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 1800);
